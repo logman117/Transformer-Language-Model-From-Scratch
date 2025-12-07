@@ -531,6 +531,43 @@ pytest tests/ -v -k "gpu"
 - Mixed precision APIs
 - Distributed data parallelism
 
+---
+
+## Overfitting Prevention
+
+### Required Tests
+- Train/val perplexity gap < 20%
+- Early stopping on validation perplexity
+- Dropout impact verification
+- Learning rate schedule validation
+
+### Key Checks
+```python
+# Monitor train/val gap during training
+for epoch in range(epochs):
+    train_ppl = train_epoch(model)
+    val_ppl = validate(model)
+
+    gap = (val_ppl - train_ppl) / train_ppl
+    assert gap < 0.20, f"Overfitting: train_ppl={train_ppl:.1f}, val_ppl={val_ppl:.1f}"
+
+# Early stopping on validation perplexity
+if val_ppl > best_val_ppl * 1.02:  # 2% threshold
+    patience_counter += 1
+    if patience_counter >= patience:
+        break
+
+# Dropout prevents overfitting
+class TransformerLM(nn.Module):
+    def __init__(self, ..., dropout=0.1):
+        self.dropout = nn.Dropout(dropout)
+```
+
+### Language Model Overfitting Risks
+- Memorizing training sequences instead of learning patterns
+- Train perplexity drops while validation increases
+- Generated text copies training data verbatim
+
 ## Status
 
 **NOT STARTED**
