@@ -214,7 +214,7 @@ pytest tests/ -v --cov=src
 |   |-- test_tokenizer.py      # Character tokenizer tests
 |   |-- test_attention.py      # Attention mechanism tests
 |   |-- test_transformer.py    # Full model tests
-|   +-- test_training.py       # Training loop tests
+|   +-- test_overfitting.py    # Overfitting prevention tests
 |-- src/
 |   |-- __init__.py
 |   |-- tokenizer.py           # CharacterTokenizer
