@@ -12,8 +12,8 @@ GPT-style decoder-only transformer language model built from scratch using PyTor
 |--------|-------|--------|--------|
 | **Validation Loss** | 1.249 | < 2.0 | Exceeded |
 | **Perplexity** | 3.49 | < 50 | Exceeded |
-| **Test Coverage** | 69 tests | 80%+ | Passed |
-| **Training Speed** | ~75 it/s | - | RTX 5080 |
+| **Test Coverage** | 74 tests | 80%+ | Passed |
+| **Training Speed** | ~75 it/s | - | RTX 5090 FE |
 
 ### Training Progression
 
@@ -74,7 +74,7 @@ batch_size: 64
 
 - **Pre-LayerNorm architecture** - More stable training than post-LN
 - **GELU activation** - Better than ReLU for transformers
-- **Mixed precision (FP16)** - 2x speedup on RTX 5080
+- **Mixed precision (FP16)** - 2x speedup on RTX 5090 FE
 - **Gradient clipping** - Prevents training instability
 - **Character-level tokenization** - Simple but captures the patterns
 
@@ -88,7 +88,7 @@ The model generates coherent Shakespeare-like text after just 5 epochs. Sample p
 
 ### TDD Approach
 
-Started with 69 comprehensive tests covering:
+Started with 71 comprehensive tests covering:
 - Tokenizer encode/decode roundtrip
 - Attention mechanism dimensions and masking
 - Positional encoding properties
@@ -149,7 +149,7 @@ x -> LayerNorm -> MultiHeadAttention -> + -> LayerNorm -> FFN -> + -> out
 
 ## Hardware Utilization
 
-### RTX 5080 Optimization
+### RTX 5090 FE Optimization
 
 - **Mixed precision training** - FP16 computations with FP32 master weights
 - **GradScaler** - Prevents underflow in FP16 gradients
@@ -209,8 +209,15 @@ pytest tests/ -v --cov=src
 ## Project Structure
 
 ```
-13_language_model/
+.
+|-- .gitignore
+|-- LICENSE
+|-- README.md
+|-- requirements.txt
+|-- main.py                    # CLI training script
+|-- optimize.py                # Optuna hyperparameter optimization
 |-- tests/
+|   |-- __init__.py
 |   |-- test_tokenizer.py      # Character tokenizer tests
 |   |-- test_attention.py      # Attention mechanism tests
 |   |-- test_transformer.py    # Full model tests
@@ -222,16 +229,12 @@ pytest tests/ -v --cov=src
 |   |-- transformer.py         # GPTLanguageModel, TransformerBlock
 |   |-- trainer.py             # Training loop with mixed precision
 |   +-- data.py                # Dataset, dataloaders, Shakespeare download
-|-- data/
+|-- data/                      (gitignored - downloaded at runtime)
 |   +-- shakespeare.txt        # ~1.1MB training corpus
-|-- models/
-|   |-- best_model.pt          # Saved model checkpoint
-|   |-- tokenizer.json         # Saved tokenizer
-|   +-- training_results.json  # Training history
-|-- README.md
-|-- requirements.txt
-|-- main.py                    # CLI training script
-+-- optimize.py                # Optuna hyperparameter optimization
++-- models/                    (gitignored - regenerable)
+    |-- best_model.pt          # Saved model checkpoint
+    |-- tokenizer.json         # Saved tokenizer
+    +-- training_results.json  # Training history
 ```
 
 ---
@@ -259,5 +262,13 @@ pytest tests/ -v --cov=src
 - Bayesian hyperparameter optimization (Optuna)
 
 ---
+
+## Author
+
+Logan - AI/ML Engineer
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.
 
 ## Status: COMPLETE
